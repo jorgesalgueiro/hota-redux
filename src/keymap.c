@@ -29,6 +29,13 @@
 #define KM_MAX_BINDINGS 4
 #define KM_LINE_SIZE 512
 
+/* Only these modifier groups take part in matching. Lock keys (Caps Lock,
+ * Num Lock) and AltGr's mode bit must not affect a binding, and a binding
+ * without modifiers must not fire while Ctrl/Shift/Alt/GUI is held: with a
+ * subset test, Ctrl+Shift+F6 would match both "ctrl+f6" and "shift+f6" and
+ * run two actions at once. */
+#define KM_MOD_MASK (SDL_KMOD_CTRL | SDL_KMOD_SHIFT | SDL_KMOD_ALT | SDL_KMOD_GUI)
+
 typedef struct
 {
 	SDL_Keycode key;
@@ -494,8 +501,7 @@ int keymap_matches(keymap_action action, SDL_Keycode key, SDL_Keymod mod)
 			continue;
 		}
 
-		if ((mod & keymap_bindings[action][i].mod) ==
-			keymap_bindings[action][i].mod)
+		if ((mod & KM_MOD_MASK) == keymap_bindings[action][i].mod)
 		{
 			return 1;
 		}

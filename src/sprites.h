@@ -42,6 +42,14 @@ typedef struct sprite_s
 /////////
 extern sprite_t sprites[];
 extern const char *sprite_data_byte_str[16];
+
+/* Sprite list heads and count. These are ints (not chars): the decoder
+ * in decode.c and the sprite module must agree on the object type, or
+ * the program has undefined behaviour and only works on little-endian
+ * machines by accident. */
+extern int first_sprite;
+extern int sprite_count;
+extern int last_sprite;
 /////////
 
 void print_sprite(int p);

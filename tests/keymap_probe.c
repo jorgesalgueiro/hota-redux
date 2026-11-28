@@ -56,6 +56,18 @@ int main(int argc, char **argv)
 			keymap_matches(KM_FULLSCREEN, SDLK_RETURN, SDL_KMOD_ALT), 1);
 		expect("return alone != fullscreen",
 			keymap_matches(KM_FULLSCREEN, SDLK_RETURN, 0), 0);
+		expect("ctrl+f6 = save slot 2",
+			keymap_matches(KM_SAVE_SLOT_2, SDLK_F6, SDL_KMOD_CTRL), 1);
+		expect("shift+f6 = load slot 2",
+			keymap_matches(KM_LOAD_SLOT_2, SDLK_F6, SDL_KMOD_SHIFT), 1);
+		expect("ctrl+shift+f6 != save slot 2",
+			keymap_matches(KM_SAVE_SLOT_2, SDLK_F6,
+				SDL_KMOD_CTRL | SDL_KMOD_SHIFT), 0);
+		expect("ctrl+shift+f6 != load slot 2",
+			keymap_matches(KM_LOAD_SLOT_2, SDLK_F6,
+				SDL_KMOD_CTRL | SDL_KMOD_SHIFT), 0);
+		expect("ctrl+f5 != quicksave",
+			keymap_matches(KM_QUICKSAVE, SDLK_F5, SDL_KMOD_CTRL), 0);
 		expect("left = move left", keymap_matches(KM_LEFT, SDLK_LEFT, 0), 1);
 	}
 	else

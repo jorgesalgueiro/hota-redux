@@ -39,7 +39,6 @@ extern short variables[];
 extern short auxvars[];
 extern int current_room;
 extern int next_script;
-extern char first_sprite, last_sprite, sprite_count;
 extern int skip_password_flag;
 extern int last_level;
 
@@ -897,7 +896,7 @@ void add_sprite(void)
 		/* bde8 */
 		d2 = last_sprite;
 		set_variable(2, d2);
-		first_sprite = (char)d2;
+		first_sprite = d2;
 		entry_a6 = d2;
 		last_sprite = sprites[entry_a6].next;
 
@@ -1002,7 +1001,7 @@ void add_sprite(void)
 			d2 = last_sprite;
 			set_variable(2, d2);
 			d3 = first_sprite;
-			first_sprite = (char)d2;
+			first_sprite = d2;
 			entry_a6 = d2;
 			last_sprite = sprites[entry_a6].next;
 			d1 = next_pc();
