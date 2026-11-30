@@ -134,6 +134,12 @@ if(BUILD_TESTING)
 	add_test(NAME unlzss-zero-stream COMMAND unlzss_test)
 	set_tests_properties(unlzss-zero-stream PROPERTIES TIMEOUT 10)
 
+	add_executable(upscale_test tests/upscale_test.c src/upscale.c)
+	target_include_directories(upscale_test PRIVATE src)
+	target_compile_options(upscale_test PRIVATE -Wall -Wextra -Wstrict-prototypes -Wold-style-definition)
+	add_test(NAME upscale3x-center COMMAND upscale_test)
+	set_tests_properties(upscale3x-center PROPERTIES TIMEOUT 10)
+
 	set_tests_properties(version help frames-invalid check-keys-default
 		check-keys-sample keymap-probe-default keymap-probe-sample
 		PROPERTIES WORKING_DIRECTORY "${HOTA_TEST_WORK}")

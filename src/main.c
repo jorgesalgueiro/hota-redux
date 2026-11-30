@@ -899,7 +899,9 @@ int load_game_slot(int slot)
 /** Writes the automatic last-session save, unless this is a test run. */
 void autosave_session(void)
 {
-	if (replay_flag || record_flag || fastest_flag)
+	if (replay_flag || record_flag || fastest_flag ||
+		quicksave_test_flag || quickload_test_flag ||
+		save_slot_test || load_slot_test)
 	{
 		return;
 	}

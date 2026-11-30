@@ -275,6 +275,7 @@ Check 'keys.txt is created with defaults' {
     $content = Get-Content -LiteralPath $keys -Raw
     if ($content -notmatch 'screenshot = f12') { throw 'default screenshot binding missing' }
     if ($content -notmatch 'fullscreen = alt\+enter') { throw 'default fullscreen binding missing' }
+    if ($content -notmatch 'speed = tab') { throw 'default speed binding missing' }
 }
 
 Check 'custom keys file is accepted' {

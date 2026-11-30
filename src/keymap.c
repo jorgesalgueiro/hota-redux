@@ -73,7 +73,7 @@ static const keymap_entry_t keymap_entries[] =
 	{ KM_LOAD_SLOT_5, "load slot 5", "shift+f9",  "load the game from slot 5 ('save5')" },
 	{ KM_SCREENSHOT, "screenshot", "f12",         "write 'hota-screenshot.png'" },
 	{ KM_FULLSCREEN, "fullscreen", "alt+enter",   "toggle fullscreen" },
-	{ KM_SPEED,      "speed",      "space",       "hold to run the game 10x faster" },
+	{ KM_SPEED,      "speed",      "tab",         "hold to run the game 10x faster" },
 	{ KM_RESET,      "reset",      "q",           "hold with action A to restart the level" },
 	{ KM_UPSCALE,    "upscale",    "f2",          "cycle upscaling (classic renderer)" },
 	{ KM_SCALER,     "scaler",     "f3",          "toggle Scale2x/3x smoothing (classic renderer)" },

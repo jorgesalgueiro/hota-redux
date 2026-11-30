@@ -307,6 +307,8 @@ available on both `Z`/`X`/`C` and `A`/`S`/`D`:
 - <kbd>X</kbd>/<kbd>S</kbd>  use your whip
 - <kbd>C</kbd>/<kbd>D</kbd>  jump
 - <kbd>Enter</kbd>          start / select (continue and password screens)
+- <kbd>Tab</kbd>            hold to run the game 10x faster (unbind `speed` in
+  `keys.txt` if you would rather not have it)
 - <kbd>F5</kbd>              quicksave to slot 1
 - <kbd>F7</kbd>              quickload from slot 1
 - <kbd>Ctrl</kbd>+<kbd>F6</kbd> … <kbd>F9</kbd>  save to slots 2-5
@@ -571,6 +573,13 @@ this repository.
   to save, <kbd>Shift</kbd>+<kbd>F6</kbd>…<kbd>F9</kbd> to load)
 - Added: `--save-slot` / `--load-slot` test flags, plus CTest coverage for
   the numbered slots and the automatic resume path
+- Changed: fast-forward is now held on <kbd>Tab</kbd> instead of
+  <kbd>Space</kbd>, which was too easy to hit by accident
+- Fixed: the bottom-left pixel of the Scale3x filter used the wrong
+  diagonal test
+- Fixed: the OpenGL screenshot path no longer uses a framebuffer when the
+  driver lacks the delete entry point
+- Fixed: the automatic save is skipped during the developer test modes
 - Tests: 45 checks on Windows and 39 on Linux (Ubuntu 24.04)
 
 ### 2.0.6

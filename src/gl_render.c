@@ -451,7 +451,7 @@ static void draw_scene(GLuint program, int x, int y, int w, int h)
 static GLuint ensure_shot_target(int width, int height)
 {
 	if (p_glGenFramebuffers == NULL || p_glBindFramebuffer == NULL ||
-		p_glFramebufferTexture2D == NULL)
+		p_glFramebufferTexture2D == NULL || p_glDeleteFramebuffers == NULL)
 	{
 		return 0;
 	}
