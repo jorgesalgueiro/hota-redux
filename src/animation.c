@@ -89,11 +89,29 @@ static void draw_pixel(unsigned char *out, int offset, int color)
 
 static void fillline(unsigned char *screen, int offset, int count, int color)
 {
-	while (count > 0)
+	const int screen_size = 304*192;
+
+	if (count <= 0 || offset >= screen_size)
 	{
-		draw_pixel(screen, offset++, color);
-		count--;
+		return;
 	}
+
+	if (offset < 0)
+	{
+		count += offset;
+		if (count <= 0)
+		{
+			return;
+		}
+		offset = 0;
+	}
+
+	if (count > screen_size - offset)
+	{
+		count = screen_size - offset;
+	}
+
+	memset(screen + offset, color & 0xf, (size_t)count);
 }
 
 static void unpack_animation_delta(int offset, unsigned char *out,
@@ -103,6 +121,7 @@ static void unpack_animation_delta(int offset, unsigned char *out,
 	unsigned char *src;
 	unsigned char *out_start;
 	int d0, d2, d3, d5, d6, d7, d1;
+	int length_bits;
 
 	out_start = out;
 	a5 = offset;
@@ -185,8 +204,15 @@ static void unpack_animation_delta(int offset, unsigned char *out,
 	loc_d07e:
 	d2 = 0;
 	d5 = 1;
+	length_bits = 0;
 
 	loc_d082:
+	if (++length_bits > 64)
+	{
+		/* corrupt frame: the match length never terminated */
+		return;
+	}
+
 	if (d0 & (1u << d1))
 	{
 		goto loc_d0a8;
@@ -239,7 +265,7 @@ static void unpack_animation_delta(int offset, unsigned char *out,
 	}
 
 	d2++;
-	if (d3 <= 0 || out - d3 < out_start)
+	if (d3 <= 0 || d3 > (int)(out - out_start))
 	{
 		return;
 	}

@@ -728,7 +728,7 @@ static int save_game_to(const char *filename)
 static int load_game_from(const char *filename, int allow_initial)
 {
 	int i, j;
-	int palette_used;
+	int room, backdrop, palette_used;
 	long file_size;
 	FILE *fp;
 
@@ -784,31 +784,33 @@ static int load_game_from(const char *filename, int allow_initial)
 		}
 	}
 
-	current_room = fgetc(fp);
-	current_backdrop = fgetc(fp);
+	/* Read into locals first: a corrupt save must not leave the running
+	 * game with an invalid room/backdrop value. */
+	room = fgetc(fp);
+	backdrop = fgetc(fp);
 	palette_used = fgetc(fp);
 
-	if (current_room < 1 || current_room > 8 || current_backdrop < 1)
+	if (room < 1 || room > 8 || backdrop < 1)
 	{
 		fprintf(stderr, "invalid save file room/backdrop: %s\n", filename);
 		fclose(fp);
 		return -1;
 	}
 
-	last_level = current_room;
-
 	/* Drop every old buffer, then put the saved backdrop back. */
 	screen_clear_all();
 
-	if (load_room(current_room) < 0 ||
-		load_room_screen(0, current_backdrop) < 0)
+	if (load_room(room) < 0 ||
+		load_room_screen(0, backdrop) < 0)
 	{
 		fprintf(stderr, "failed to load room %d from save file: %s\n",
-			current_room, filename);
+			room, filename);
 		fclose(fp);
 		return -1;
 	}
 
+	current_room = room;
+	last_level = room;
 	set_palette(palette_used);
 
 	/* must be ran out of thread loop, so no active thread */
@@ -1739,10 +1741,14 @@ void sprite_test(void)
 		if (get_variable(252) == 1)
 		{
 			int i = (sprites[0].frame & 0x7f) + 1;
-			sprites[0].frame = (sprites[0].frame & 0x80) | i;
-			if (sprites[0].frame > get_byte(a4))
+			if (i >= 0x80 || i > get_byte(a4))
 			{
+				/* wrap to the first frame, keeping the mirror bit */
 				sprites[0].frame &= 0x80;
+			}
+			else
+			{
+				sprites[0].frame = (sprites[0].frame & 0x80) | i;
 			}
 
 			redraw = 1;
@@ -1750,7 +1756,7 @@ void sprite_test(void)
 
 		if (get_variable(252) == -1)
 		{
-			if (sprites[0].frame > 0)
+			if ((sprites[0].frame & 0x7f) > 0)
 			{
 				int i = (sprites[0].frame & 0x7f) - 1;
 				redraw = 1;
@@ -1782,6 +1788,7 @@ void sprite_test(void)
 		{
 			/* flip */
 			sprites[0].frame ^= 0x80;
+			redraw = 1;
 		}
 
 		set_variable(229, 0);

@@ -207,18 +207,14 @@ int unlzss(unsigned char *out, int ptr1, int ptr2)
 		/* direct copy */
 		int count = d2 + d6 + 2;
 
-		if (d3 <= 0)
-		{
-			return -1;
-		}
-
-		copy_from = out - d3;
-		if (copy_from < out_start)
+		if (d3 <= 0 || d3 > (int)(out - out_start))
 		{
 			/* corrupt stream: the back-reference points before the
 			 * start of the output buffer */
 			return -1;
 		}
+
+		copy_from = out - d3;
 
 		while (count--)
 		{

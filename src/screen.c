@@ -91,10 +91,15 @@ void fill_line(int count, int x, int y, int color)
 		return;
 	}
 
-	while (x < 0)
+	while (x < 0 && count > 0)
 	{
 		x++;
 		count--;
+	}
+
+	if (count <= 0)
+	{
+		return;
 	}
 
 	if (x + count > 303)
