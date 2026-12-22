@@ -1034,9 +1034,11 @@ int play_animation(const char *filename, int fileoffset)
 
 		{
 			unsigned long palette_base = get_long(0x809a);
-			unsigned long candidate = palette_base + ((unsigned long)scene << 5);
+			unsigned long long candidate = (unsigned long long)palette_base +
+				((unsigned long long)scene << 5);
 
-			if (candidate > 0 && candidate + 32 <= VM_MEMORY_SIZE)
+			if (candidate > 0 &&
+				candidate <= (unsigned long long)VM_MEMORY_SIZE - 32)
 			{
 				ptr = get_memory_ptr((int)candidate);
 				set_palette_rgb12(ptr);

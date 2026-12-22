@@ -1696,11 +1696,13 @@ static void run(void)
 }
 
 /** Runs the animation-test, enabled with --animation-test
+    @returns zero on success, negative on error
 */
-static void animation_test(void)
+static int animation_test(void)
 {
 	int files = sizeof(anm_files) / sizeof(anm_files[0]);
-	play_anm(anm_files, files, 1);
+
+	return play_anm(anm_files, files, 1) < 0 ? -1 : 0;
 }
 
 /** Runs the sprite-test 
@@ -2218,6 +2220,8 @@ int main(int argc, char **argv)
 		next_script = 1;
 	}
 
+	int status = 0;
+
 	switch(test_flag)
 	{
 		case 0:
@@ -2229,7 +2233,10 @@ int main(int argc, char **argv)
 		break;
 
 		case 2:
-		animation_test();
+		if (animation_test() < 0)
+		{
+			status = 1;
+		}
 		break;
 
 		default:
@@ -2253,5 +2260,5 @@ int main(int argc, char **argv)
 		fclose(record_fp);
 	}
 
-	return 0;
+	return status;
 }
