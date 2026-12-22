@@ -1,6 +1,6 @@
 @echo off
 rem ====================================================================
-rem  Heart of The Alien Redux 2.0.1 - Windows launcher
+rem  Heart of The Alien Redux 2.0.8 - Windows launcher
 rem
 rem  Double-click this file to open the setup screen. It shows the
 rem  current options and their defaults; change anything you like and

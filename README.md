@@ -1,4 +1,4 @@
-# Heart of The Alien Redux 2.0.7
+# Heart of The Alien Redux 2.0.8
 
 [![CI](https://github.com/jorgesalgueiro/hota-redux/actions/workflows/ci.yml/badge.svg)](https://github.com/jorgesalgueiro/hota-redux/actions/workflows/ci.yml)
 
@@ -21,8 +21,9 @@ remembered window size. **2.0.5** skips the password screen after a game over
 and restarts the level you were playing. **2.0.5.1** was a bug-fix release for
 animation decoding, quicksave validation and a few undefined-behaviour paths.
 **2.0.6** added deterministic tests, CI, versioned save/replay formats, a
-fuzzing target and a warning-clean build. **2.0.7** adds automatic last-session
-resume and five save slots.
+fuzzing target and a warning-clean build. **2.0.7** added automatic last-session
+resume and five save slots. **2.0.8** hardens the remaining decoder, file,
+audio, renderer and launcher paths found in another audit pass.
 It was made with the help of **opencode** and **DeepSeek**.
 
 > **No game data is included.** You must own the original Sega CD game and
@@ -45,7 +46,7 @@ PC. That search led me to Gil Megidish's **Heart of The Alien Redux**, and later
 to the **2.0.0** SDL3 port. Both are wonderful pieces of work.
 
 I faced some problems, so I started fixing and polishing. One thing led to
-another, and this 2.0.1 / 2.0.7 fork is the result: the same game and the same
+another, and this 2.0.1 / 2.0.8 fork is the result: the same game and the same
 Redux engine, with a sharper picture, a documented key binding file, and some
 crashes and glitches
 removed. The porting, renderer, shader tuning, key binding system, test suite
@@ -138,7 +139,7 @@ Alien* itself remains the work of its original creators — see
 
 ### The easy way (Windows release zip)
 
-1. Unpack `hota-redux-2.0.7-win64.zip` into a folder of your choice.
+1. Unpack `hota-redux-2.0.8-win64.zip` into a folder of your choice.
 2. Put your game data next to `alien.exe`, keeping the original names:
 
    ```
@@ -526,7 +527,7 @@ one has been checked and confirmed faulty on the real hardware as well:
 - **Lior Halphon** — author of the **Omniscale** pixel-art shader (MIT), and
   **hunterk** for the RetroArch GLSL port used in `src/omniscale_shader.h`.
 
-### This 2.0.1 / 2.0.7 fork
+### This 2.0.1 / 2.0.8 fork
 
 - **Jorge Salgueiro** — SDL3/OpenGL HD renderer, adjustable Omniscale
   smoothing, key binding system, renderer/screenshot fixes, the bug fixes
@@ -563,6 +564,42 @@ this repository.
 - *Another World* by Éric Chahi: <https://www.anotherworld.fr/>
 
 ## Changelog
+
+### 2.0.8
+
+- Fixed: invalid task ranges in `destroy_tasks` could write past the task
+  arrays in release builds
+- Fixed: loading a save now clears pending room-transition and reset requests
+- Fixed: LZSS distance codes and source/output bounds are validated, and
+  corrupt animation compression cannot overflow its match-length state
+- Fixed: room, resource and sprite decoding bounds and VM memory readers no
+  longer overflow signed offsets on corrupt data
+- Fixed: animation palette offsets use 64-bit arithmetic before validation
+- Fixed: a corrupt compressed backdrop is cleared instead of converting stale
+  bytes
+- Fixed: the ISO reader now tries the folder layout and loose files when a
+  readable ISO file is truncated or corrupt
+- Fixed: invalid saves restore the previous room and backdrop instead of
+  leaving mismatched state
+- Fixed: audio sample bounds/overflow checks and partial mixer cleanup on
+  initialization failure
+- Fixed: OpenGL shader/program info logs are initialized and terminated
+  safely, and `screenshot()` checks for a missing framebuffer
+- Fixed: `video.cfg` rejects out-of-range integers, accepts a UTF-8 BOM and
+  does not invoke undefined behaviour on malformed values
+- Fixed: key binding files reject empty `+` segments and accept a UTF-8 BOM
+- Fixed: the classic upscaler key cycles the remembered factor while integer
+  scaling is active
+- Fixed: save/load developer test flags now return failure when the operation
+  fails, and `--intro-test` reports animation errors
+- Fixed: `play.py` propagates the game exit code and runs from the launcher
+  folder for relative ISO, keys, save and config paths
+- Fixed: `keys.txt` generation reports close failures
+- Fixed: resource-address arithmetic in sprite opcodes uses unsigned offsets
+- CI: Windows builds use the current MSYS2 UCRT64 packages
+- Tests: game-over tests verify completion and working directories are
+  cleaned between runs; `unlzss`/VM bounds and keymap BOM/`+` cases are
+  covered; 45 Windows checks, 39 Linux checks and 10 CTest checks
 
 ### 2.0.7
 
