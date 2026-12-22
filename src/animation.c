@@ -670,7 +670,7 @@ int play_sequence(int offset, int fps)
 	int d0, d1, d3, d4, d6, d7;
 	int a0, a1, a2, a3, a4, a5;
 
-	if (offset < 0 || offset > VM_MEMORY_SIZE - 16)
+	if (offset < 0 || offset > VM_MEMORY_SIZE - 20)
 	{
 		LOG(("play_sequence: invalid offset 0x%x\n", offset));
 		return -1;
@@ -1034,7 +1034,7 @@ int play_animation(const char *filename, int fileoffset)
 		}
 
 		scene_offset = get_long(0x80a6 + (pattern << 2));
-		if (scene_offset < 0 || scene_offset > VM_MEMORY_SIZE - 16)
+		if (scene_offset < 0 || scene_offset > VM_MEMORY_SIZE - 20)
 		{
 			LOG(("play_animation: invalid scene %d offset 0x%x\n",
 				pattern, scene_offset));

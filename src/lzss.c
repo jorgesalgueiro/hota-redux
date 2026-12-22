@@ -176,8 +176,14 @@ int unlzss(unsigned char *out, int ptr1, int ptr2)
 		goto loc_d026;
 	}
 
+	if (d2 < 0 || d2 >= 16)
+	{
+		/* corrupt stream: only distances 0..15 index the table */
+		return -1;
+	}
+
 	d3 = get_byte(common_distances + d2);
-	if (d4 & (1 << d2))
+	if (d4 & (1u << d2))
 	{
 		d3 = d3 | 0x100;
 	}

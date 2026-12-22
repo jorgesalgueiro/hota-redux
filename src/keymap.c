@@ -263,7 +263,15 @@ static int parse_binding(char *text, keymap_binding_t *binding)
 		}
 
 		token = trim(token);
-		if (*token != '\0' && next != NULL)
+		if (*token == '\0')
+		{
+			if (next != NULL)
+			{
+				/* empty part in "ctrl++a" or a leading "+a" */
+				return -1;
+			}
+		}
+		else if (next != NULL)
 		{
 			SDL_Keymod value = modifier_from_name(token);
 
@@ -275,7 +283,7 @@ static int parse_binding(char *text, keymap_binding_t *binding)
 
 			mod |= value;
 		}
-		else if (*token != '\0')
+		else
 		{
 			key = SDL_GetKeyFromName(resolve_alias(token));
 			if (key == SDLK_UNKNOWN)

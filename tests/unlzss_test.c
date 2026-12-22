@@ -31,5 +31,22 @@ int main(void)
 	}
 
 	printf("ok: zero stream rejected\n");
+
+	/* Distance code 17 is not a valid table index. This stream encodes
+	 * such a distance, a direct copy, and then a valid end marker. The
+	 * decoder must reject it rather than reading past the table. */
+	memset(memory, 0, VM_MEMORY_SIZE);
+	memory[20] = 1; /* first packed literal; table+17 for the old bug */
+	memory[100] = 0x50;
+	memory[101] = 0x34;
+	memory[102] = 0x02;
+	memory[103] = 0x00;
+	if (unlzss(output, 100, 0) == 0)
+	{
+		fprintf(stderr, "out-of-range distance code accepted\n");
+		return 1;
+	}
+
+	printf("ok: out-of-range distance code rejected\n");
 	return 0;
 }

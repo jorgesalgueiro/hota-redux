@@ -89,6 +89,10 @@ int main(int argc, char **argv)
 		expect("kpenter = start", keymap_matches(KM_START, SDLK_KP_ENTER, 0), 1);
 		expect("invalid filter line keeps default",
 			keymap_matches(KM_FILTER, SDLK_F, 0), 1);
+		expect("leading plus is rejected",
+			keymap_matches(KM_SPEED, SDLK_P, 0), 0);
+		expect("invalid speed line keeps default",
+			keymap_matches(KM_SPEED, SDLK_TAB, 0), 1);
 	}
 
 	printf("%d failure(s)\n", failures);

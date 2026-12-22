@@ -729,6 +729,7 @@ static int load_game_from(const char *filename, int allow_initial)
 {
 	int i, j;
 	int room, backdrop, palette_used;
+	int old_room, old_backdrop, had_room;
 	long file_size;
 	FILE *fp;
 
@@ -797,12 +798,29 @@ static int load_game_from(const char *filename, int allow_initial)
 		return -1;
 	}
 
+	old_room = current_room;
+	old_backdrop = current_backdrop;
+	had_room = (old_room >= 1 && old_room <= 8 && old_backdrop >= 1);
+
 	/* Drop every old buffer, then put the saved backdrop back. */
 	screen_clear_all();
 
 	if (load_room(room) < 0 ||
-		load_room_screen(0, backdrop) < 0)
+		load_room_screen(room, backdrop) < 0)
 	{
+		/* A saved backdrop can be missing from the room's resource
+		 * table. Put the previous room and backdrop back so a rejected
+		 * load does not leave the running game with a mismatched room
+		 * and a cleared screen. */
+		if (had_room)
+		{
+			screen_clear_all();
+			if (load_room(old_room) == 0)
+			{
+				(void)load_room_screen(old_room, old_backdrop);
+			}
+		}
+
 		fprintf(stderr, "failed to load room %d from save file: %s\n",
 			room, filename);
 		fclose(fp);
@@ -2214,6 +2232,11 @@ int main(int argc, char **argv)
 
 		default:
 		fprintf(stderr, "unknown test_flag %d\n", test_flag);
+		if (record_fp != NULL)
+		{
+			fclose(record_fp);
+			record_fp = NULL;
+		}
 		return 1;
 	}
 

@@ -7,3 +7,4 @@ move up = enter
 move down =
 start = kpenter
 filter = not-a-key
+speed = +p
