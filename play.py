@@ -354,7 +354,7 @@ def start_game(cfg, extra):
     if exe is None:
         print("")
         print("ERROR: alien executable not found next to play.py or in build/.")
-        return False
+        return None
 
     if iso_path(cfg) is None:
         print("")
@@ -363,9 +363,9 @@ def start_game(cfg, extra):
         try:
             answer = input("Start anyway? (y/N): ").strip().lower()
         except EOFError:
-            return False
+            return None
         if not answer.startswith("y"):
-            return False
+            return None
 
     save_config(cfg)
     args = build_args(cfg, extra)
@@ -377,10 +377,10 @@ def start_game(cfg, extra):
         code = subprocess.call([exe] + args)
     except OSError as exc:
         print("Could not start the game: %s" % exc)
-        return False
+        return None
     if code != 0:
         print("The game exited with code %d." % code)
-    return True
+    return code
 
 
 def main(argv):
@@ -410,7 +410,8 @@ def main(argv):
     # Command line arguments start immediately, like play.bat / play.ps1.
     if extra and not force_menu:
         save_config(cfg)
-        return 0 if start_game(cfg, extra) else 1
+        code = start_game(cfg, extra)
+        return code if code is not None else 1
 
     if not sys.stdin.isatty() and not force_menu:
         save_config(cfg)
@@ -427,7 +428,7 @@ def main(argv):
                 return 0
 
             if answer in ("s", "start"):
-                if start_game(cfg, []):
+                if start_game(cfg, extra) is not None:
                     try:
                         input("Press Enter to return to the setup screen...")
                     except EOFError:
@@ -447,7 +448,7 @@ def main(argv):
                 else:
                     index = number - len(FIELDS) - 1
                     if index == 0:
-                        if start_game(cfg, []):
+                        if start_game(cfg, extra) is not None:
                             try:
                                 input("Press Enter to return to the setup screen...")
                             except EOFError:

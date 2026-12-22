@@ -18,7 +18,11 @@
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.
  */
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+#include <errno.h>
+#include <limits.h>
+#include <ctype.h>
 #include <SDL3/SDL.h>
 
 #include "debug.h"
@@ -58,6 +62,42 @@ static int current_palette = 0;
 #define GAME_HEIGHT 192
 #define MAX_UPSCALE 4
 
+/** Parses "key=<int>" from one video.cfg line.
+    @returns non-zero when the key matched and the value is valid
+*/
+static int parse_video_config_line(const char *line, const char *key, int *value)
+{
+	size_t key_len = strlen(key);
+	const char *text;
+	char *end;
+	long parsed;
+
+	if (strncmp(line, key, key_len) != 0)
+	{
+		return 0;
+	}
+
+	text = line + key_len;
+	errno = 0;
+	parsed = strtol(text, &end, 10);
+	if (end == text || errno == ERANGE || parsed < INT_MIN || parsed > INT_MAX)
+	{
+		return 0;
+	}
+
+	while (*end != '\0' && isspace((unsigned char)*end))
+	{
+		end++;
+	}
+	if (*end != '\0')
+	{
+		return 0;
+	}
+
+	*value = (int)parsed;
+	return 1;
+}
+
 /** Reads the remembered window size and integer-scaling flag. */
 static void load_video_config(int *width, int *height, int *integer_scale)
 {
@@ -78,15 +118,15 @@ static void load_video_config(int *width, int *height, int *integer_scale)
 	{
 		int value;
 
-		if (sscanf(line, "width=%d", &value) == 1)
+		if (parse_video_config_line(line, "width=", &value))
 		{
 			*width = value;
 		}
-		else if (sscanf(line, "height=%d", &value) == 1)
+		else if (parse_video_config_line(line, "height=", &value))
 		{
 			*height = value;
 		}
-		else if (sscanf(line, "integer=%d", &value) == 1)
+		else if (parse_video_config_line(line, "integer=", &value))
 		{
 			*integer_scale = value ? 1 : 0;
 		}
