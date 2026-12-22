@@ -64,7 +64,7 @@ unsigned char get_byte(int offset)
 */
 unsigned short get_word(int offset)
 {
-	if (offset < 0 || offset + 1 >= MEMORY_SIZE)
+	if (offset < 0 || offset > MEMORY_SIZE - 2)
 	{
 		LOG(("get_word: offset 0x%x out of range\n", offset));
 		return 0;
@@ -81,7 +81,7 @@ unsigned short get_word(int offset)
 */
 unsigned long get_long(int offset)
 {
-	if (offset < 0 || offset + 3 >= MEMORY_SIZE)
+	if (offset < 0 || offset > MEMORY_SIZE - 4)
 	{
 		LOG(("get_long: offset 0x%x out of range\n", offset));
 		return 0;

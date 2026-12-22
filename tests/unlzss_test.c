@@ -3,6 +3,7 @@
  * send the distance/match loops into an infinite search. The decoder must
  * reject it and return.
  */
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -48,5 +49,37 @@ int main(void)
 	}
 
 	printf("ok: out-of-range distance code rejected\n");
+
+	/* Out-of-range source pointers must be rejected before any pointer
+	 * arithmetic on them (which could overflow). */
+	if (unlzss(output, -4, 0) == 0 ||
+		unlzss(output, VM_MEMORY_SIZE, 0) == 0 ||
+		unlzss(output, 0, -1) == 0 ||
+		unlzss(output, 0, VM_MEMORY_SIZE) == 0)
+	{
+		fprintf(stderr, "out-of-range source pointer accepted\n");
+		return 1;
+	}
+
+	printf("ok: out-of-range source pointers rejected\n");
+
+	/* The memory readers must not form offset+size in signed int;
+	 * INT_MAX used to overflow before the range check. */
+	memory[VM_MEMORY_SIZE - 4] = 0x12;
+	memory[VM_MEMORY_SIZE - 3] = 0x34;
+	memory[VM_MEMORY_SIZE - 2] = 0x56;
+	memory[VM_MEMORY_SIZE - 1] = 0x78;
+	if (get_word(VM_MEMORY_SIZE - 2) != 0x5678 ||
+		get_long(VM_MEMORY_SIZE - 4) != 0x12345678UL ||
+		get_word(VM_MEMORY_SIZE - 1) != 0 ||
+		get_long(VM_MEMORY_SIZE - 3) != 0 ||
+		get_word(INT_MAX) != 0 ||
+		get_long(INT_MAX) != 0)
+	{
+		fprintf(stderr, "memory reader bounds check failed\n");
+		return 1;
+	}
+
+	printf("ok: memory reader bounds checks\n");
 	return 0;
 }

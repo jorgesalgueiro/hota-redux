@@ -22,6 +22,7 @@
 #include <string.h>
 #include <memory.h>
 #include <limits.h>
+#include <errno.h>
 #include <assert.h>
 #include <SDL3/SDL.h>
 #include <SDL3_mixer/SDL_mixer.h>
@@ -1936,8 +1937,9 @@ static int parse_int(const char *text, int *value)
 		return -1;
 	}
 
+	errno = 0;
 	parsed = strtol(text, &end, 10);
-	if (*end != '\0' || parsed < INT_MIN || parsed > INT_MAX)
+	if (errno == ERANGE || *end != '\0' || parsed < INT_MIN || parsed > INT_MAX)
 	{
 		return -1;
 	}

@@ -234,6 +234,13 @@ static void unpack_animation_delta(int offset, unsigned char *out,
 
 	loc_d090:
 	d5 = d5 + d5;
+	if (d5 > 3000)
+	{
+		/* The next stop bit would add d5 to the match length,
+		 * which is already past the 3000 byte limit. Stop here
+		 * instead of overflowing d5 on a corrupt stream. */
+		return;
+	}
 	d1--;
 	if (d1 >= 0)
 	{
@@ -981,7 +988,6 @@ int play_animation(const char *filename, int fileoffset)
 	int total_patterns;
 	int scene;
 	int scene_offset;
-	int palette_offset;
 	int fps_;
 	int read_offset;
 	int stop;
@@ -1026,11 +1032,15 @@ int play_animation(const char *filename, int fileoffset)
 			fps_ = 1;
 		}
 
-		palette_offset = get_long(0x809a) + (scene << 5);
-		if (palette_offset > 0 && palette_offset + 32 <= VM_MEMORY_SIZE)
 		{
-			ptr = get_memory_ptr(palette_offset);
-			set_palette_rgb12(ptr);
+			unsigned long palette_base = get_long(0x809a);
+			unsigned long candidate = palette_base + ((unsigned long)scene << 5);
+
+			if (candidate > 0 && candidate + 32 <= VM_MEMORY_SIZE)
+			{
+				ptr = get_memory_ptr((int)candidate);
+				set_palette_rgb12(ptr);
+			}
 		}
 
 		scene_offset = get_long(0x80a6 + (pattern << 2));

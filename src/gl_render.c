@@ -164,7 +164,12 @@ static GLuint compile_shader(GLenum type, const char *source)
 		log = (char *)malloc(length > 1 ? (size_t)length : 1);
 		if (log != NULL)
 		{
-			p_glGetShaderInfoLog(shader, length, NULL, log);
+			log[0] = '\0';
+			if (length > 0)
+			{
+				p_glGetShaderInfoLog(shader, length, NULL, log);
+				log[length - 1] = '\0';
+			}
 			fprintf(stderr, "OpenGL: shader compile failed:\n%s\n", log);
 			free(log);
 		}
@@ -205,7 +210,12 @@ static GLuint build_program(const char *fragment_source)
 		log = (char *)malloc(length > 1 ? (size_t)length : 1);
 		if (log != NULL)
 		{
-			p_glGetProgramInfoLog(program, length, NULL, log);
+			log[0] = '\0';
+			if (length > 0)
+			{
+				p_glGetProgramInfoLog(program, length, NULL, log);
+				log[length - 1] = '\0';
+			}
 			fprintf(stderr, "OpenGL: program link failed:\n%s\n", log);
 			free(log);
 		}

@@ -39,7 +39,7 @@ int unpack_room(void *out, int entry)
 
 	resources = get_long(0xf908);
 
-	if (resources <= 0 || resources + 2 >= VM_MEMORY_SIZE)
+	if (resources <= 0 || resources > VM_MEMORY_SIZE - 2)
 	{
 		LOG(("unpack_room: invalid resource table 0x%x\n", resources));
 		return -1;
@@ -51,8 +51,15 @@ int unpack_room(void *out, int entry)
 		return -1;
 	}
 
-	d0 = get_long(resources + 2 + (entry << 2));
-	if (d0 <= 0 || d0 + 8 > VM_MEMORY_SIZE)
+	a3 = resources + 2 + (entry << 2);
+	if (a3 < 0 || a3 > VM_MEMORY_SIZE - 4)
+	{
+		LOG(("unpack_room: resource entry %d out of range\n", entry));
+		return -1;
+	}
+
+	d0 = get_long(a3);
+	if (d0 <= 0 || d0 > VM_MEMORY_SIZE - 8)
 	{
 		LOG(("unpack_room: invalid backdrop offset 0x%x\n", d0));
 		return -1;

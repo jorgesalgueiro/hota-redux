@@ -51,7 +51,7 @@ int load_room_screen(int room, int index);
 
 //////
 
-static char *cmpopar[6] = {"==", "!=", ">", ">=", "<", "<="};
+static const char *cmpopar[8] = {"==", "!=", ">", ">=", "<", "<=", "(?)", "(?)"};
 
 int pc;
 int script_ptr;
@@ -140,7 +140,7 @@ void load_sprite(int index, int list_entry)
 	/* cbdc get resource */
 	a4 = get_long(0xf904) + (index << 2);
 	a4 = get_long(a4);
-	if (a4 == 0 || a4 + 4 >= VM_MEMORY_SIZE)
+	if (a4 == 0 || a4 >= (unsigned long)VM_MEMORY_SIZE - 4)
 	{
 		LOG(("load_sprite: invalid resource offset 0x%lx\n", a4));
 		return;
@@ -1041,14 +1041,14 @@ static int is_last_frame_in_animation(int entry)
 		return 0;
 	}
 
-	a4 = get_long(0xf904) + (sprites[entry].index << 2);
-	if (a4 + 4 >= VM_MEMORY_SIZE)
+	a4 = (int)(get_long(0xf904) + ((unsigned long)sprites[entry].index << 2));
+	if (a4 < 0 || a4 >= VM_MEMORY_SIZE - 4)
 	{
 		return 0;
 	}
 
-	a4 = get_long(a4);
-	if (a4 == 0 || a4 >= VM_MEMORY_SIZE)
+	a4 = (int)get_long(a4);
+	if (a4 <= 0 || a4 >= VM_MEMORY_SIZE)
 	{
 		return 0;
 	}

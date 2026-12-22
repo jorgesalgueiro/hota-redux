@@ -48,6 +48,12 @@ int unlzss(unsigned char *out, int ptr1, int ptr2)
 	d3 negative offset against output
 	*/
 
+	if (ptr1 < 0 || ptr1 > VM_MEMORY_SIZE - 4 ||
+		ptr2 < 0 || ptr2 > VM_MEMORY_SIZE - 21)
+	{
+		return -1;
+	}
+
 	d4 = get_word(ptr2);
 	packed = ptr2 + 20;
 	common_distances = ptr2 + 3;

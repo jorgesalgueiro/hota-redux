@@ -122,10 +122,22 @@ void play_sample(int index, int volume, int channel)
 	LOG(("playing sample %d, volume %d, channel %d\n", index, volume, channel));
 
 	int sample_ptr = get_long(0xf90c);
-	int table_entry = sample_ptr + index * 4;
+	int table_entry;
 
-	if (sample_ptr <= 0 || sample_ptr >= VM_MEMORY_SIZE ||
-		table_entry < 0 || table_entry + 4 > VM_MEMORY_SIZE)
+	if (index < 0 || sample_ptr <= 0 || sample_ptr > VM_MEMORY_SIZE - 4)
+	{
+		LOG(("play_sample: sample table entry %d is out of range\n", index));
+		return;
+	}
+
+	if (index > (VM_MEMORY_SIZE - sample_ptr) / 4)
+	{
+		LOG(("play_sample: sample table entry %d is out of range\n", index));
+		return;
+	}
+
+	table_entry = sample_ptr + index * 4;
+	if (table_entry > VM_MEMORY_SIZE - 4)
 	{
 		LOG(("play_sample: sample table entry %d is out of range\n", index));
 		return;
@@ -134,7 +146,7 @@ void play_sample(int index, int volume, int channel)
 	int ptr = get_long(table_entry);
 	int length;
 
-	if (ptr <= 0 || ptr + 8 > VM_MEMORY_SIZE)
+	if (ptr <= 0 || ptr > VM_MEMORY_SIZE - 8)
 	{
 		LOG(("play_sample: invalid sample %d offset 0x%x\n", index, ptr));
 		return;
