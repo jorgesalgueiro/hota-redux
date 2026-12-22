@@ -876,6 +876,11 @@ static int load_game_from(const char *filename, int allow_initial)
 	quickload_sprites(fp);
 
 	fclose(fp);
+
+	/* A loaded state replaces any pending room transition or reset
+	 * requested before the load. */
+	next_script = 0;
+	reset_requested = 0;
 	return 0;
 }
 
@@ -1498,12 +1503,16 @@ static void play_intro(void)
 	play_anm(anm_files, 4, 0);
 }
 
-/** Main game loop
+/* Main game loop
 
     This is where all the magic happens!
+
+    @returns zero on success, non-zero when a test save/load failed
 */
-static void run(void)
+static int run(void)
 {
+	int result = 0;
+
 	cls.quit = 0;
 	init_tasks();
 
@@ -1567,14 +1576,20 @@ static void run(void)
 				 * sets the backdrop on the first frame, so pick
 				 * the first one explicitly */
 				current_backdrop = 1;
-				quicksave();
+				if (save_game_to(QUICKSAVE_FILENAME) < 0)
+				{
+					result = 1;
+				}
 				cls.quit = 1;
 				continue;
 			}
 
 			if (quickload_test_flag)
 			{
-				quickload();
+				if (load_game_from(QUICKSAVE_FILENAME, 0) < 0)
+				{
+					result = 1;
+				}
 				cls.quit = 1;
 				continue;
 			}
@@ -1582,14 +1597,20 @@ static void run(void)
 			if (save_slot_test)
 			{
 				current_backdrop = 1;
-				save_game_slot(save_slot_test);
+				if (save_game_slot(save_slot_test) < 0)
+				{
+					result = 1;
+				}
 				cls.quit = 1;
 				continue;
 			}
 
 			if (load_slot_test)
 			{
-				load_game_slot(load_slot_test);
+				if (load_game_slot(load_slot_test) < 0)
+				{
+					result = 1;
+				}
 				cls.quit = 1;
 				continue;
 			}
@@ -1693,6 +1714,7 @@ static void run(void)
 	}
 
 	autosave_session();
+	return result;
 }
 
 /** Runs the animation-test, enabled with --animation-test
@@ -2225,7 +2247,10 @@ int main(int argc, char **argv)
 	switch(test_flag)
 	{
 		case 0:
-		run();
+		if (run() != 0)
+		{
+			status = 1;
+		}
 		break;
 
 		case 1:

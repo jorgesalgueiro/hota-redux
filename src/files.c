@@ -165,7 +165,12 @@ int read_file(const char *filename, void *out)
 		if (hota_file_readable(archive))
 		{
 			LOG(("reading %s file from iso %s\n", filename, archive));
-			return read_file_internal(archive, size, offset, out);
+			if (read_file_internal(archive, size, offset, out) == 0)
+			{
+				return 0;
+			}
+			LOG(("iso %s could not be read, trying alternate locations\n",
+				archive));
 		}
 
 		/* Some distributions keep the ISO inside a folder named after
@@ -179,7 +184,12 @@ int read_file(const char *filename, void *out)
 				hota_file_readable(archive))
 			{
 				LOG(("reading %s file from iso %s\n", filename, archive));
-				return read_file_internal(archive, size, offset, out);
+				if (read_file_internal(archive, size, offset, out) == 0)
+				{
+					return 0;
+				}
+				LOG(("iso %s could not be read, trying loose files\n",
+					archive));
 			}
 		}
 	}

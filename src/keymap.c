@@ -394,7 +394,10 @@ static int write_default_file(const char *filename)
 		return -1;
 	}
 
-	fclose(fp);
+	if (fclose(fp) != 0)
+	{
+		return -1;
+	}
 	return 0;
 }
 

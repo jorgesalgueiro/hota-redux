@@ -103,6 +103,7 @@ static void load_video_config(int *width, int *height, int *integer_scale)
 {
 	FILE *fp;
 	char line[128];
+	int first_line = 1;
 
 	*width = 0;
 	*height = 0;
@@ -116,17 +117,28 @@ static void load_video_config(int *width, int *height, int *integer_scale)
 
 	while (fgets(line, sizeof(line), fp) != NULL)
 	{
+		char *text = line;
 		int value;
 
-		if (parse_video_config_line(line, "width=", &value))
+		/* Strip a UTF-8 BOM written by some Windows editors. */
+		if (first_line &&
+			(unsigned char)text[0] == 0xef &&
+			(unsigned char)text[1] == 0xbb &&
+			(unsigned char)text[2] == 0xbf)
+		{
+			text += 3;
+		}
+		first_line = 0;
+
+		if (parse_video_config_line(text, "width=", &value))
 		{
 			*width = value;
 		}
-		else if (parse_video_config_line(line, "height=", &value))
+		else if (parse_video_config_line(text, "height=", &value))
 		{
 			*height = value;
 		}
-		else if (parse_video_config_line(line, "integer=", &value))
+		else if (parse_video_config_line(text, "integer=", &value))
 		{
 			*integer_scale = value ? 1 : 0;
 		}
@@ -369,6 +381,22 @@ void toggle_upscale(void)
 	if (factor > MAX_UPSCALE)
 	{
 		factor = 1;
+	}
+
+	if (cls.integer_scale)
+	{
+		/* Integer scaling keeps the 304x192 output, so cycle the
+		 * remembered factor instead of looping on factor 1. */
+		int current = cls.upscale > 0 ? cls.upscale : upscale_factor;
+
+		factor = current + 1;
+		if (factor > MAX_UPSCALE)
+		{
+			factor = 1;
+		}
+		cls.upscale = factor;
+		LOG(("classic upscale set to %dx (integer scaling active)\n", factor));
+		return;
 	}
 
 	if (render_set_upscale(factor) == 0)
@@ -911,6 +939,12 @@ void screenshot(void)
 	if (upscale_factor > 1 && upscale_surface != NULL)
 	{
 		shot = upscale_surface;
+	}
+
+	if (shot == NULL)
+	{
+		fprintf(stderr, "failed to save screenshot: no framebuffer\n");
+		return;
 	}
 
 	if (!SDL_SavePNG(shot, "hota-screenshot.png"))

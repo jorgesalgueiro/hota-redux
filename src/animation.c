@@ -657,7 +657,11 @@ void decompress_backdrop(unsigned char *out, int a2, int a3)
 	unsigned char *dummyp, c;
 
 	/* unlzss backdrop */
-	unlzss(dummy, a2, a3);
+	if (unlzss(dummy, a2, a3) < 0)
+	{
+		LOG(("decompress_backdrop: invalid compressed backdrop\n"));
+		memset(dummy, 0, sizeof(dummy));
+	}
 
 	/* convert 4bpp->8bpp */
 	dummyp = dummy;

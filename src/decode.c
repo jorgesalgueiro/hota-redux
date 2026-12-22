@@ -398,7 +398,7 @@ void op_27(void)
 {
 	int entry;
 	short d0, d1, d2, d3;
-	int a2, a4;
+	unsigned long a2, a4;
 
 	/* get sprite info */
 	d0 = get_variable(next_pc());
@@ -1205,7 +1205,7 @@ void op_2a(void)
 void op_2b(void)
 {
 	int d0, d1, d2, d3, entry;
-	int a2, a4;
+	unsigned long a2, a4;
 
 	/* update sprite info */
 
@@ -1347,7 +1347,8 @@ void op_2b(void)
 void op_70(void)
 {
 	int d0, d1, d2, d3;
-	int a2, a4, dummy, entry;
+	unsigned long a2, a4;
+	int dummy, entry;
 	
 	d0 = get_variable(next_pc());
 	d1 = next_pc();
@@ -1614,16 +1615,13 @@ void destroy_tasks(void)
 	d0 = next_pc();
 	d1 = next_pc() & 0x3f;
 	d1 = d1 - d0;
-	if (d1 >= 0)
+	if (d1 < 0)
 	{
-		goto loc_76a2;
+		/* invalid range: the end task is before the start task */
+		LOG(("destroy_tasks: invalid range %d..%d\n", d0, d0 + d1));
+		return;
 	}
 
-	/* 0x880 is way over the limit! */
-	assert(0); 
-	d0 = 0x880;
-
-	loc_76a2:
 	d2 = next_pc();
 	LOG(("destroy tasks %d..%d state %d\n", d0, d0 + d1, d2));
 

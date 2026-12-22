@@ -239,6 +239,7 @@ int audio_init(void)
 	if (music == NULL)
 	{
 		fprintf(stderr, "failed to create music track: %s\n", SDL_GetError());
+		audio_done();
 		return -1;
 	}
 
@@ -247,6 +248,7 @@ int audio_init(void)
 		if (sounds[i] == NULL)
 		{
 			fprintf(stderr, "failed to create sound track %d: %s\n", i, SDL_GetError());
+			audio_done();
 			return -1;
 		}
 	}

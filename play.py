@@ -384,6 +384,13 @@ def start_game(cfg, extra):
 
 
 def main(argv):
+    # play.bat / play.sh / play.ps1 all run from the launcher's folder.
+    # Do the same here so relative ISO/keys/saves work from any cwd.
+    try:
+        os.chdir(ROOT)
+    except OSError:
+        pass
+
     force_menu = "--setup" in argv
     extra = [arg for arg in argv if arg != "--setup"]
 
