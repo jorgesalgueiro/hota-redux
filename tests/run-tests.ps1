@@ -42,6 +42,13 @@ function Initialize-WorkDir {
         Write-Error "ISO not found: $iso"
     }
 
+    # Start from a clean working directory so a previous run's
+    # video.cfg, keys.txt or recorded-keys cannot affect this one.
+    if (Test-Path -LiteralPath $work) {
+        Remove-Item -LiteralPath $work -Recurse -Force
+    }
+    New-Item -ItemType Directory -Force -Path $work | Out-Null
+
     $files = @($iso) + @(Get-ChildItem -LiteralPath $DataDir -Filter '*.mp3' | ForEach-Object { $_.FullName })
     foreach ($source in $files) {
         $target = Join-Path $work (Split-Path -Leaf $source)

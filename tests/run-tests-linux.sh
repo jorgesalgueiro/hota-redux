@@ -90,6 +90,9 @@ done
 
 check integer-scaling $IDLE_SECONDS run \
     --iso "$ISO_PREFIX" --room 1 --integer-scale --fastest --no-sound
+# The game saves its last window mode on SIGTERM. Do not let the
+# integer-scaling test leave integer=1 in video.cfg for later tests.
+rm -f "$WORK/video.cfg"
 check volume-options $IDLE_SECONDS run \
     --iso "$ISO_PREFIX" --room 1 --music-volume 50 --sfx-volume 50 --fastest --no-sound
 check debug-logging $IDLE_SECONDS run \
@@ -112,7 +115,7 @@ for spec in level1:1 level2:2 boss:7 gameover-start:1; do
 done
 
 cp "$REPO/tests/recorded-keys.gameover-start" "$WORK/recorded-keys"
-check game-over-restart 180 run \
+check game-over-restart 180 0 \
     --iso "$ISO_PREFIX" --room 1 --replay --fastest --no-sound --debug --frames "$GAME_OVER_FRAMES"
 if [ "$(grep -c 'loading room 1' "$WORK/game-over-restart.log")" -lt 2 ]; then
     echo "FAIL game-over-restart (level was not restarted)"
@@ -120,7 +123,7 @@ if [ "$(grep -c 'loading room 1' "$WORK/game-over-restart.log")" -lt 2 ]; then
     passes=$((passes - 1))
 fi
 
-check game-over-password 180 run \
+check game-over-password 180 0 \
     --iso "$ISO_PREFIX" --room 1 --replay --fastest --no-sound --debug --no-skip-password --frames "$GAME_OVER_FRAMES"
 if ! grep -q 'loading room 7' "$WORK/game-over-password.log"; then
     echo "FAIL game-over-password (password screen was not loaded)"
