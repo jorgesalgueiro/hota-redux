@@ -126,6 +126,7 @@ if(BUILD_TESTING)
 	add_test(NAME check-keys-sample COMMAND alien --check-keys --keys "${CMAKE_CURRENT_SOURCE_DIR}/tests/keys-sample.txt")
 	add_test(NAME keymap-probe-default COMMAND keymap_probe)
 	add_test(NAME keymap-probe-sample COMMAND keymap_probe "${CMAKE_CURRENT_SOURCE_DIR}/tests/keys-sample.txt")
+	add_test(NAME keymap-probe-bom COMMAND keymap_probe "${CMAKE_CURRENT_SOURCE_DIR}/tests/keys-bom.txt")
 
 	add_executable(unlzss_test
 		tests/unlzss_test.c src/lzss.c src/vm.c src/debug.c)
@@ -142,6 +143,7 @@ if(BUILD_TESTING)
 
 	set_tests_properties(version help frames-invalid check-keys-default
 		check-keys-sample keymap-probe-default keymap-probe-sample
+		keymap-probe-bom
 		PROPERTIES WORKING_DIRECTORY "${HOTA_TEST_WORK}")
 	set_tests_properties(version PROPERTIES
 		PASS_REGULAR_EXPRESSION "^[0-9]+\\.[0-9]+\\.[0-9]+")

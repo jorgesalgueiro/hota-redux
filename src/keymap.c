@@ -427,6 +427,16 @@ int keymap_init(const char *filename)
 		int matched = 0;
 
 		lineno++;
+
+		/* Notepad and other Windows editors may prepend a UTF-8 BOM. */
+		if (lineno == 1 &&
+			(unsigned char)line[0] == 0xef &&
+			(unsigned char)line[1] == 0xbb &&
+			(unsigned char)line[2] == 0xbf)
+		{
+			memmove(line, line + 3, strlen(line + 3) + 1);
+		}
+
 		text = trim(line);
 		if (*text == '\0' || *text == '#' || *text == ';')
 		{
